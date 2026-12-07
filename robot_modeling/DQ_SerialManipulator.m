@@ -242,7 +242,24 @@ classdef (Abstract) DQ_SerialManipulator < DQ_Kinematics
                 x = x*get_link2dq(obj,q(i),i);
             end
         end
-        
+
+        function x = get_link_transformation(obj, q, ith)
+            %   This method exposes the protected method get_link2dq(),
+            %   which calculates  the corresponding dual quaternion for a
+            %   given link's parameters.
+            % Usage:
+            %     get_link_transformation(q, ith)
+            %          q: The joint value.
+            %          ith: The link number.
+            %
+            % Example: 
+            %      robot = KukaLwr4Robot.kinematics();
+            %      x = robot.get_link_transformation(pi/2, 3);
+            
+            obj.check_ith_link(ith);
+
+            x = get_link2dq(obj, q(ith), ith);
+        end        
         
         function J = raw_pose_jacobian(obj,q,to_ith_link)
             % RAW_POSE_JACOBIAN(q) returns the Jacobian that satisfies 
