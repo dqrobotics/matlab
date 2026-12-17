@@ -12,6 +12,7 @@
 %       get_masses - Get the vector the masses of every rigid body in the kinematic chain.
 %       set_number_bodies - Set the number of rigid bodies in the kinematic chain.
 %       get_number_bodies - Get the number of rigid bodies in the kinematic chain.
+%       set_position_center_of_masses - Set
 
 % (C) Copyright 2011-2026 DQ Robotics Developers
 %
@@ -72,7 +73,43 @@ classdef DQ_Kinetics < handle
         function ret = get_number_bodies(obj)
             % GET_NUMBER_BODIES() gets the number of rigid bodies in the
             % kinematic chain.
+
             ret = obj.number_of_bodies_;
+        end
+
+        function set_position_center_of_masses(obj, position_CoMs)
+            % SET_POSITION_CENTER_OF_MASSES(position_CoMs) sets the
+            % position of center of mass of every rigid body in the
+            % kinematic chain. By default, assigns to it a reference frame
+            % with unit rotation quaternion.
+
+            obj.position_CoM_ = position_CoMs;
+            
+            % Assings a default reference frame. This can be updated using
+            % the xxx
+            obj.reference_frame_CoM_ = DQ();
+            for i=1:size(obj.position_CoM_,1)
+                r = DQ(1);
+
+                p = DQ(obj.reference_frame_CoM_(i,:));
+                if(~is_pure_quaternion(p))
+                    formatSpec = 'obj.position_CoM_(i,:) of the %ith joint:\n';
+                    fprintf(formatSpec,i);
+                    display(p);
+                    error('Error! The position of the center of mass should be a pure quaternion!');
+                end
+
+                x_cm_in_endlink = r + (1/2)*DQ.E*p*r;
+                obj.reference_frame_CoM_(i,:) = x_cm_in_endlink;
+                obj.reference_frame_CoM_(i,:) = x_cm_in_endlink;
+            end
+        end
+
+        function position_CoM = get_position_center_of_masses(obj)
+            % GET_POSITION_CENTER_OF_MASSES() gets the position of the
+            % center of mass of every rigid body in the kinematic chain.
+
+            position_CoM = obj.position_CoM_;
         end
     end
 end
